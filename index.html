@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+  <title>Drehrad – Glücksrad</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="shortcut icon" href="favicon.svg">
+  <meta name="apple-mobile-web-app-title" content="Drehrad">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#111111">
+  <link rel="stylesheet" href="css/themes.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-theme="neo-brutalism">
+
+<div id="app" class="bg-dots">
+
+  <!-- ── Drawer Backdrop (mobile/tablet overlay mode) ── -->
+  <div id="drawer-backdrop" aria-hidden="true"></div>
+
+  <!-- ── Left Sidebar Toggle ── -->
+  <button id="toggle-names-panel" class="sidebar-toggle" title="Namen ein-/ausblenden" aria-label="Namen-Panel umschalten">&#10094;</button>
+
+  <!-- ── Left Sidebar: Names ── -->
+  <aside id="names-panel" class="sidebar sidebar-left">
+    <button class="drawer-close" data-close="names" aria-label="Namen-Panel schließen">&times;</button>
+    <h3>Namen</h3>
+
+    <div class="sidebar-section">
+      <h4>Namen eingeben</h4>
+      <textarea
+        id="names-textarea"
+        placeholder="Namen eingeben&#10;(eine Person pro Zeile)&#10;&#10;z.B.&#10;Alice&#10;Bob&#10;Charlie"
+        spellcheck="false"
+      ></textarea>
+      <div class="btn-row">
+        <button class="btn btn-sm" id="load-txt-btn">Datei laden</button>
+        <input type="file" id="load-txt-input" accept=".txt" style="display:none">
+      </div>
+      <details class="file-format-details">
+        <summary>Format-Info</summary>
+        <div class="file-format-info">
+          <p><strong>Typ:</strong> .txt Textdatei</p>
+          <p><strong>Aufbau:</strong> Eine Person pro Zeile</p>
+          <p><strong>Kodierung:</strong> UTF-8 (empfohlen)</p>
+          <p><strong>Beispiel:</strong></p>
+          <pre>Anna&#10;Ben&#10;Clara</pre>
+        </div>
+      </details>
+    </div>
+
+    <div class="sidebar-section">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <h4 style="margin-bottom:0;">Aktive Namen <span id="active-count" class="active-count-badge">0 aktiv</span></h4>
+        <button class="btn btn-sm" id="select-all-btn" title="Alle auswählen / abwählen">Alle</button>
+      </div>
+      <div id="names-checklist"></div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="toggle-row">
+        <input type="checkbox" id="remove-winner-toggle">
+        <label for="remove-winner-toggle">Gewinner auto. entfernen</label>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <h4>Voreinstellungen</h4>
+      <div class="btn-row">
+        <button class="btn btn-sm" id="save-preset-btn">Speichern</button>
+        <button class="btn btn-sm" id="load-preset-btn">Laden</button>
+        <button class="btn btn-sm" id="export-preset-btn">Export</button>
+        <input type="file" id="load-preset-input" accept=".json" style="display:none">
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── Main Wheel Area ── -->
+  <main id="wheel-area">
+    <canvas id="wheel-canvas" role="img" aria-label="Klicken zum Drehen des Glücksrads"></canvas>
+    <div id="pointer" aria-hidden="true">&#9660;</div>
+    <p class="spin-hint" id="spin-hint">Klicken &amp; halten · Leertaste · Klick beim Drehen = Boost</p>
+  </main>
+
+  <!-- ── Right Sidebar Toggle ── -->
+  <button id="toggle-settings-panel" class="sidebar-toggle" title="Einstellungen" aria-label="Einstellungen-Panel umschalten">&#10095;</button>
+
+  <!-- ── Right Sidebar: Settings ── -->
+  <aside id="settings-panel" class="sidebar sidebar-right">
+    <button class="drawer-close" data-close="settings" aria-label="Einstellungen-Panel schließen">&times;</button>
+    <h3>Einstellungen</h3>
+
+    <!-- Spin Duration -->
+    <div class="sidebar-section">
+      <h4>Drehzeit</h4>
+      <div class="slider-row">
+        <input type="range" id="spin-duration" min="3" max="20" step="1" value="8">
+        <span id="spin-duration-val">8s</span>
+      </div>
+    </div>
+
+    <!-- Background Music -->
+    <div class="sidebar-section">
+      <h4>Hintergrundmusik</h4>
+      <select id="music-select">
+        <option value="none">Keine Musik</option>
+        <option value="carneval">Carneval</option>
+        <option value="positive">Positive Vibes</option>
+        <option value="jazz">Jazz Piano</option>
+        <option value="showman">Showman</option>
+        <option value="spanish">Spanische Gitarre</option>
+        <option value="latin">Latin</option>
+        <option value="accordion">Alpen Akkordeon</option>
+        <option value="summer">Sommer</option>
+        <option value="wonder">Kleine Wunder</option>
+        <option value="relax">Relax</option>
+        <option value="random">Zufällig</option>
+        <option value="upload">Eigene Datei…</option>
+      </select>
+      <div id="music-credit" class="music-credit" aria-live="polite"></div>
+      <button class="btn btn-sm" id="upload-music-btn" style="display:none;margin-top:6px">
+        Datei wählen…
+      </button>
+      <input type="file" id="upload-music-input" accept=".mp3,.wav,.ogg,.m4a,audio/*" style="display:none">
+      <details class="file-format-details" style="margin-top:4px">
+        <summary>Musik-Tipp</summary>
+        <div class="file-format-info">
+          <p>Kostenlose Musik (MP3) herunterladen:</p>
+          <p>&#8594; pixabay.com/music</p>
+          <p>&#8594; mixkit.co/free-stock-music</p>
+          <p style="margin-top:4px;opacity:0.7">Datei herunterladen → hier hochladen.</p>
+        </div>
+      </details>
+      <div class="slider-row" style="margin-top:10px">
+        <span style="font-size:0.7rem;font-weight:700;min-width:58px;">Lautstärke</span>
+        <input type="range" id="music-volume" min="0" max="100" step="5" value="60">
+        <span id="music-volume-val">60%</span>
+      </div>
+      <div class="toggle-row">
+        <input type="checkbox" id="fade-on-result">
+        <label for="fade-on-result">Ausblenden bei Ergebnis</label>
+      </div>
+      <div class="toggle-row">
+        <input type="checkbox" id="winner-sound-toggle" checked>
+        <label for="winner-sound-toggle">Gewinner-Sound</label>
+      </div>
+    </div>
+
+    <!-- Wheel Sounds -->
+    <div class="sidebar-section">
+      <h4>Drehgeräusch</h4>
+      <div class="toggle-row">
+        <input type="checkbox" id="rattle-toggle" checked>
+        <label for="rattle-toggle">Geräusche aktiv</label>
+      </div>
+      <select id="rattle-type" style="margin-top:6px">
+        <option value="wooden">Hölzern</option>
+        <option value="digital">Digital</option>
+        <option value="futuristic">Futuristisch</option>
+        <option value="click">Klicken</option>
+        <option value="minimalistic">Minimalistisch</option>
+        <option value="bubble">Blubbern (Unterwasser)</option>
+        <option value="minecraft">Minecraft</option>
+        <option value="mario">Super Mario</option>
+      </select>
+    </div>
+
+    <!-- Design Theme -->
+    <div class="sidebar-section">
+      <h4>Design-Thema</h4>
+      <select id="theme-select">
+        <option value="neo-brutalism">Neo-Brutalismus</option>
+        <option value="terminal">Terminal CLI</option>
+        <option value="futuristic">Futuristisch</option>
+        <option value="minimal">Minimalistisch</option>
+        <option value="colorful">Bunt</option>
+        <option value="cyberpunk">Cyberpunk</option>
+        <option value="retro">Retro (90er / Win95)</option>
+        <option value="wooden">Hölzern</option>
+        <option value="mario">Super Mario</option>
+        <option value="spring">Frühling</option>
+        <option value="rainforest">Regenwald</option>
+        <option value="ocean">Ozean</option>
+        <option value="minecraft">Minecraft</option>
+        <option value="football">Fußball</option>
+      </select>
+    </div>
+
+    <!-- Background -->
+    <div class="sidebar-section">
+      <h4>Hintergrund</h4>
+      <select id="bg-select">
+        <option value="dots">Punkte</option>
+        <option value="grid">Raster</option>
+        <option value="solid">Einfarbig</option>
+        <option value="dark">Dunkel</option>
+        <option value="circuit">Schaltkreis</option>
+        <option value="custom">Eigenes Bild</option>
+      </select>
+      <button class="btn btn-sm" id="upload-bg-btn" style="margin-top:6px">
+        Bild hochladen…
+      </button>
+      <input type="file" id="upload-bg-input" accept="image/*" style="display:none">
+    </div>
+
+    <div class="settings-credit">Felix Koch (Projekt Digitalität in Schule und Unterricht)</div>
+
+  </aside>
+
+</div><!-- /#app -->
+
+<!-- ── Winner Modal ── -->
+<div id="winner-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="winner-name">
+  <div id="confetti-container" aria-hidden="true"></div>
+  <div class="winner-card">
+    <button id="close-modal-btn" aria-label="Schließen">&times;</button>
+    <div class="winner-label">Ausgelost wurde…</div>
+    <div id="winner-name"></div>
+    <div id="winner-subtitle" class="winner-subtitle"></div>
+    <div class="winner-actions">
+      <button class="btn btn-accent" id="keep-btn">Im Rad behalten</button>
+      <button class="btn" id="remove-btn">Aus Rad entfernen</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Preset Save Modal ── -->
+<div id="preset-modal" class="hidden" role="dialog" aria-modal="true">
+  <div class="preset-card">
+    <h3>Preset speichern</h3>
+    <label for="preset-name-input">Name des Presets</label>
+    <input type="text" id="preset-name-input" placeholder="Mein Preset" maxlength="60">
+    <label style="margin-bottom:8px;display:block">Was soll gespeichert werden?</label>
+    <label class="preset-check-row">
+      <input type="checkbox" id="preset-include-names" checked>
+      Namensliste
+    </label>
+    <label class="preset-check-row">
+      <input type="checkbox" id="preset-include-settings" checked>
+      Einstellungen (Design, Sounds, Drehzeit)
+    </label>
+    <div class="btn-row" style="margin-top:16px;justify-content:flex-end">
+      <button class="btn" id="preset-cancel-btn">Abbrechen</button>
+      <button class="btn btn-accent" id="preset-confirm-btn">Herunterladen</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── CRT Overlay (Terminal Theme) ── -->
+<div id="crt-overlay" aria-hidden="true"></div>
+
+<script src="js/wheel.js"></script>
+<script src="js/sounds.js"></script>
+<script src="js/presets.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
